@@ -595,7 +595,7 @@ class Core
      */
     public function setTitleTag(string $title): void
     {
-        $this->titleTag = $title;
+        $this->titleTag = trim(strip_tags($title));
     }
 
     /**
@@ -1240,6 +1240,18 @@ class Core
                 }
             }
             define('ADMIN_MODE', $isAdmin);
+        }
+
+        // Changement de mot de passe obligatoire à la première connexion
+        $currentUser = \Core\Auth\UsersManager::getCurrentUser();
+        if ($currentUser !== null && method_exists($currentUser, 'mustChangePassword') && $currentUser->mustChangePassword()) {
+            $matchName = is_array($match) ? ($match['name'] ?? '') : '';
+            $allowedNames = ['first-password', 'first-password-save', 'logout', 'login', 'login-alias', 'login-send'];
+            $reqPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+            if (!in_array($matchName, $allowedNames, true) && !str_starts_with($reqPath, '/api/') && !str_starts_with($reqPath, '/ajax/')) {
+                $this->redirect($router->generate('first-password'));
+                return null;
+            }
         }
 
         // Hook global avant exécution du contrôleur (ex: redirections 301/302 du plugin SEO)

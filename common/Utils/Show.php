@@ -257,13 +257,13 @@ class Show
             if ($title === null || $title === '') {
                 $title = \Core\Lang::get('core-404-title');
             }
-            // Si la page d'accueil possède un metaTitle spécifique travaillé, ou si le nom du site est déjà dans le titre
+            $cleanTitle = trim(strip_tags((string)$title));
             if (isset($pageItem) && $pageItem instanceof \Core\Page\PageItem && ($pageItem->getIsHomepage() || $pageItem->getPosition() == 1) && !empty($pageItem->getMetaTitle())) {
-                echo htmlspecialchars($pageItem->getMetaTitle(), ENT_QUOTES, 'UTF-8');
-            } elseif (stripos((string)$title, $siteName) !== false) {
-                echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
+                echo htmlspecialchars(trim(strip_tags((string)$pageItem->getMetaTitle())), ENT_QUOTES, 'UTF-8');
+            } elseif (stripos($cleanTitle, $siteName) !== false) {
+                echo htmlspecialchars($cleanTitle, ENT_QUOTES, 'UTF-8');
             } else {
-                echo htmlspecialchars($title . ' - ' . $siteName, ENT_QUOTES, 'UTF-8');
+                echo htmlspecialchars($cleanTitle . ' - ' . $siteName, ENT_QUOTES, 'UTF-8');
             }
         }
     }

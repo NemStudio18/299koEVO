@@ -104,13 +104,17 @@ class PublicResponse extends Response {
         }
         $this->layout->set('CONTENT', Core::getInstance()->callHook('publicContent', $content));
         $this->layout->set('PAGE_TITLE' , $this->title ?? '');
-        // Also set mainTitle and titleTag in Core to avoid 404 title
+        // Also set mainTitle and titleTag in Core to avoid 404 title, without overwriting explicit SEO metas
         if ($this->title !== null && $this->title !== '') {
             $core = Core::getInstance();
-            $core->setMainTitle($this->title);
+            if ($core->getMainTitle() === null || $core->getMainTitle() === '') {
+                $core->setMainTitle($this->title);
+            }
             // Strip HTML tags from title for browser tab (removes FontAwesome icons)
-            $cleanTitle = strip_tags($this->title);
-            $core->setTitleTag($cleanTitle);
+            $cleanTitle = trim(strip_tags($this->title));
+            if ($core->getTitleTag() === null || trim((string) $core->getTitleTag()) === '') {
+                $core->setTitleTag($cleanTitle);
+            }
         }
         // Hide page title for auth pages (login, register, profile), HomeBuilder, or unified Core Plugin Hero
         if (!empty($this->hidePageTitle) || str_contains($content, 'evo-plugin-hero') || str_contains($content, 'homebuilder-sections-stack')) {
@@ -183,7 +187,7 @@ class PublicResponse extends Response {
     {
         $this->title = $title;
         $core = Core::getInstance();
-        $core->setTitleTag($title);
+        $core->setTitleTag(trim(strip_tags($title)));
         $core->setMainTitle($title);
     }
 

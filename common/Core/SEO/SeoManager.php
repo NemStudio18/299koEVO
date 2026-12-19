@@ -103,7 +103,7 @@ class SeoManager
         if ($rawTitle === null || trim((string)$rawTitle) === '') {
             $rawTitle = $is404 ? Lang::get('core-404-title') : $siteName;
         }
-        $rawTitle = trim((string)$rawTitle);
+        $rawTitle = trim(strip_tags((string)$rawTitle));
 
         // Si page d'accueil avec titre spécifique ou format standard
         $fullTitle = $rawTitle;
